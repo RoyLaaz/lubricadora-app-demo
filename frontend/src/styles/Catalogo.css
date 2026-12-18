@@ -263,3 +263,27 @@
   font-size: 0.85rem;
   opacity: 0.85;
 }
+
+.error-filtros {
+  padding: 12px;
+  margin-bottom: 16px;
+  background-color: #fff5f5;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.error-filtros p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.error-filtros button {
+  width: 100%;
+  font-size: 13px;
+}
+
+.no-productos button {
+  margin-top: 16px;
+}

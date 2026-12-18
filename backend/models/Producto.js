@@ -64,7 +64,13 @@ class Producto {
     }
 
     if (filtros.busqueda) {
-      query += ` AND (nombre ILIKE $${contador} OR descripcion ILIKE $${contador})`;
+      query += ` AND (
+        nombre ILIKE $${contador}
+        OR descripcion ILIKE $${contador}
+        OR marca ILIKE $${contador}
+        OR viscosidad ILIKE $${contador}
+      )`;
+
       valores.push(`%${filtros.busqueda}%`);
       contador++;
     }

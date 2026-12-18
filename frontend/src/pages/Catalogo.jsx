@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../services/api.jsx';
 import { useCarrito } from '../context/CarritoContext.jsx';
 import { toast } from 'react-toastify';
+import useCatalogo from '../hooks/useCatalogo.js';
 import '../styles/Catalogo.css';
 
 const Catalogo = () => {
-  const [productos, setProductos] = useState([]);
   const [filtros, setFiltros] = useState({
     tipo: '',
     marca: '',
@@ -14,55 +14,31 @@ const Catalogo = () => {
     tipo_aceite: '',
     busqueda: ''
   });
-  const [opcionesFiltros, setOpcionesFiltros] = useState({
-    marcas: [],
-    viscosidades: [],
-    tipos: ['aceite', 'filtro', 'aditivo'],
-    tipos_aceite: ['sintetico', 'mineral', 'semi-sintetico']
-  });
-  const [cargando, setCargando] = useState(true);
+
+  const {
+    productos,
+    opcionesFiltros,
+    cargando,
+    errorProductos,
+    errorOpciones,
+    reintentar,
+    reintentarOpciones
+  } = useCatalogo(filtros);
+
   const { agregarItem } = useCarrito();
-
-  useEffect(() => {
-    cargarProductos();
-    cargarOpcionesFiltros();
-  }, [filtros]);
-
-  const cargarProductos = async () => {
-    try {
-      setCargando(true);
-      const params = new URLSearchParams();
-      
-      Object.keys(filtros).forEach(key => {
-        if (filtros[key]) {
-          params.append(key, filtros[key]);
-        }
-      });
-
-      const response = await api.get(`/productos?${params.toString()}`);
-      setProductos(response.data.productos);
-    } catch (error) {
-      toast.error('Error al cargar productos');
-      console.error(error);
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  const cargarOpcionesFiltros = async () => {
-    try {
-      const response = await api.get('/productos/filtros');
-      setOpcionesFiltros(response.data.filtros);
-    } catch (error) {
-      console.error('Error al cargar opciones de filtros:', error);
-    }
-  };
 
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
+
     setFiltros(prev => ({
       ...prev,
-      [name]: value
+      [name]: value,
+      ...(name === 'tipo' && value !== 'aceite'
+        ? {
+            viscosidad: '',
+            tipo_aceite: ''
+          }
+        : {})
     }));
   };
 
@@ -87,6 +63,7 @@ const Catalogo = () => {
       filtro: '🔧',
       aditivo: '⚗️'
     };
+
     return imagenes[tipo] || '📦';
   };
 
@@ -106,13 +83,33 @@ const Catalogo = () => {
         <aside className="filtros-sidebar">
           <div className="filtros-header">
             <h2>Filtros</h2>
-            <button onClick={limpiarFiltros} className="btn-limpiar">
+
+            <button
+              type="button"
+              onClick={limpiarFiltros}
+              className="btn-limpiar"
+            >
               Limpiar
             </button>
           </div>
 
+          {errorOpciones && (
+            <div className="error-filtros" role="alert">
+              <p>{errorOpciones}</p>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={reintentarOpciones}
+              >
+                Reintentar filtros
+              </button>
+            </div>
+          )}
+
           <div className="filtro-grupo">
             <label>Buscar</label>
+
             <input
               type="text"
               name="busqueda"
@@ -125,8 +122,14 @@ const Catalogo = () => {
 
           <div className="filtro-grupo">
             <label>Tipo de Producto</label>
-            <select name="tipo" value={filtros.tipo} onChange={handleFiltroChange}>
+
+            <select
+              name="tipo"
+              value={filtros.tipo}
+              onChange={handleFiltroChange}
+            >
               <option value="">Todos</option>
+
               {opcionesFiltros.tipos.map(tipo => (
                 <option key={tipo} value={tipo}>
                   {tipo.charAt(0).toUpperCase() + tipo.slice(1)}
@@ -139,11 +142,18 @@ const Catalogo = () => {
             <>
               <div className="filtro-grupo">
                 <label>Tipo de Aceite</label>
-                <select name="tipo_aceite" value={filtros.tipo_aceite} onChange={handleFiltroChange}>
+
+                <select
+                  name="tipo_aceite"
+                  value={filtros.tipo_aceite}
+                  onChange={handleFiltroChange}
+                >
                   <option value="">Todos</option>
+
                   {opcionesFiltros.tipos_aceite.map(tipo => (
                     <option key={tipo} value={tipo}>
-                      {tipo.charAt(0).toUpperCase() + tipo.slice(1).replace('-', ' ')}
+                      {tipo.charAt(0).toUpperCase() +
+                        tipo.slice(1).replace('-', ' ')}
                     </option>
                   ))}
                 </select>
@@ -151,10 +161,18 @@ const Catalogo = () => {
 
               <div className="filtro-grupo">
                 <label>Viscosidad</label>
-                <select name="viscosidad" value={filtros.viscosidad} onChange={handleFiltroChange}>
+
+                <select
+                  name="viscosidad"
+                  value={filtros.viscosidad}
+                  onChange={handleFiltroChange}
+                >
                   <option value="">Todas</option>
+
                   {opcionesFiltros.viscosidades.map(visc => (
-                    <option key={visc} value={visc}>{visc}</option>
+                    <option key={visc} value={visc}>
+                      {visc}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -163,10 +181,18 @@ const Catalogo = () => {
 
           <div className="filtro-grupo">
             <label>Marca</label>
-            <select name="marca" value={filtros.marca} onChange={handleFiltroChange}>
+
+            <select
+              name="marca"
+              value={filtros.marca}
+              onChange={handleFiltroChange}
+            >
               <option value="">Todas</option>
+
               {opcionesFiltros.marcas.map(marca => (
-                <option key={marca} value={marca}>{marca}</option>
+                <option key={marca} value={marca}>
+                  {marca}
+                </option>
               ))}
             </select>
           </div>
@@ -174,50 +200,80 @@ const Catalogo = () => {
 
         <main className="productos-grid">
           {cargando ? (
-            <div className="loading">Cargando productos...</div>
+            <div className="loading">
+              Cargando productos...
+            </div>
+          ) : errorProductos ? (
+            <div className="no-productos" role="alert">
+              <p>{errorProductos}</p>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={reintentar}
+              >
+                Reintentar
+              </button>
+            </div>
           ) : productos.length === 0 ? (
             <div className="no-productos">
-              <p>No se encontraron productos con los filtros seleccionados</p>
+              <p>
+                No se encontraron productos con los filtros seleccionados
+              </p>
             </div>
           ) : (
             productos.map(producto => (
               <div key={producto.id} className="producto-card">
                 <div className="producto-imagen">
                   {producto.imagen_url ? (
-                    <img src={producto.imagen_url} alt={producto.nombre} />
+                    <img
+                      src={producto.imagen_url}
+                      alt={producto.nombre}
+                    />
                   ) : (
                     <div className="producto-icono">
                       {obtenerImagenPorTipo(producto.tipo)}
                     </div>
                   )}
+
                   <span className="producto-tipo-badge">
                     {producto.tipo}
                   </span>
                 </div>
-                
+
                 <div className="producto-info">
                   <h3>{producto.nombre}</h3>
-                  <p className="producto-marca">{producto.marca}</p>
-                  
+
+                  <p className="producto-marca">
+                    {producto.marca}
+                  </p>
+
                   {producto.viscosidad && (
                     <span className="producto-caracteristica">
                       Viscosidad: {producto.viscosidad}
                     </span>
                   )}
-                  
+
                   {producto.tipo_aceite && (
                     <span className="producto-caracteristica">
                       {producto.tipo_aceite}
                     </span>
                   )}
-                  
-                  <p className="producto-precio">${parseFloat(producto.precio).toFixed(2)}</p>
-                  
+
+                  <p className="producto-precio">
+                    ${parseFloat(producto.precio).toFixed(2)}
+                  </p>
+
                   <div className="producto-acciones">
-                    <Link to={`/producto/${producto.id}`} className="btn btn-ver">
+                    <Link
+                      to={`/producto/${producto.id}`}
+                      className="btn btn-ver"
+                    >
                       Ver Detalles
                     </Link>
-                    <button 
+
+                    <button
+                      type="button"
                       onClick={() => handleAgregarCarrito(producto)}
                       className="btn btn-agregar"
                     >

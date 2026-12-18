@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext.jsx';
+import GestionCotizacionesPanel from '../../components/GestionCotizacionesPanel.jsx';
+import useGestionCotizaciones from '../../hooks/useGestionCotizaciones.js';
 import '../../styles/AdminCotizaciones.css';
 
 const AdminCotizaciones = () => {
@@ -12,8 +14,9 @@ const AdminCotizaciones = () => {
   const [cotizacionSeleccionada, setCotizacionSeleccionada] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [mostrarDetalle, setMostrarDetalle] = useState(false);
-  const [filtroEstado, setFiltroEstado] = useState('');
-  const [busqueda, setBusqueda] = useState('');
+
+  const gestion = useGestionCotizaciones(cotizaciones);
+  
 
   useEffect(() => {
     cargarCotizaciones();
@@ -114,26 +117,7 @@ const AdminCotizaciones = () => {
     });
   };
 
-  const cotizacionesFiltradas = cotizaciones.filter(cot => {
-    const coincideEstado = filtroEstado === '' || cot.estado === filtroEstado;
-    const coincideBusqueda = cot.nombre_cliente.toLowerCase().includes(busqueda.toLowerCase()) ||
-                            cot.email_cliente.toLowerCase().includes(busqueda.toLowerCase()) ||
-                            cot.id.toString().includes(busqueda);
-    return coincideEstado && coincideBusqueda;
-  });
-
-  const obtenerEstadisticas = () => {
-    return {
-      total: cotizaciones.length,
-      pendientes: cotizaciones.filter(c => c.estado === 'pendiente').length,
-      en_proceso: cotizaciones.filter(c => c.estado === 'en_proceso').length,
-      cotizados: cotizaciones.filter(c => c.estado === 'cotizado').length,
-      rechazados: cotizaciones.filter(c => c.estado === 'rechazado').length,
-      pagados: cotizaciones.filter(c => c.estado === 'pagado').length,
-    };
-  };
-
-  const stats = obtenerEstadisticas();
+  
 
   if (cargando) {
     return (
@@ -148,127 +132,20 @@ const AdminCotizaciones = () => {
     const estadoInfo = obtenerEstadoInfo(cotizacionSeleccionada.estado);
 
     return (
-      <div className="admin-cotizacion-detalle">
-        <button 
-          onClick={() => setMostrarDetalle(false)} 
-          className="btn-volver"
-        >
-          ← Volver a la lista
-        </button>
+      <div className="admin-cotizaciones-container">
 
-        <div className="detalle-card">
-          <div className="detalle-header">
-            <div>
-              <h1>Cotización #{cotizacionSeleccionada.id}</h1>
-              <p className="detalle-fecha">{formatearFecha(cotizacionSeleccionada.creado_en)}</p>
-            </div>
-            <div className={`estado-badge ${estadoInfo.clase}`}>
-              {estadoInfo.icono} {estadoInfo.texto}
-            </div>
-          </div>
-
-          {soloLectura && (
-            <div className="aviso-demo">
-              <strong>Modo demostrativo:</strong> Puedes consultar los
-              detalles de la cotización, pero no modificar su estado.
-            </div>
-          )}
-
-          <div className="detalle-acciones">
-            <h3>Cambiar Estado:</h3>
-            <div className="botones-estado">
-              <button
-                onClick={() => cambiarEstado(cotizacionSeleccionada.id, 'pendiente')}
-                className="btn-estado btn-pendiente"
-                disabled={soloLectura || cotizacionSeleccionada.estado === 'pagado' || cotizacionSeleccionada.estado === 'pendiente'}
-              >
-                ⏳ Pendiente
-              </button>
-              <button
-                onClick={() => cambiarEstado(cotizacionSeleccionada.id, 'en_proceso')}
-                className="btn-estado btn-proceso"
-                disabled={soloLectura || cotizacionSeleccionada.estado === 'pagado' || cotizacionSeleccionada.estado === 'en_proceso'}
-              >
-                🔄 En Proceso
-              </button>
-              <button
-                onClick={() => cambiarEstado(cotizacionSeleccionada.id, 'cotizado')}
-                className="btn-estado btn-cotizado"
-                disabled={soloLectura || cotizacionSeleccionada.estado === 'pagado' || cotizacionSeleccionada.estado === 'cotizado'}
-              >
-                ✓ Cotizado
-              </button>
-              <button
-                onClick={() => cambiarEstado(cotizacionSeleccionada.id, 'pagado')}
-                className="btn-estado btn-pagado"
-                disabled={soloLectura || cotizacionSeleccionada.estado === 'pagado'}
-              >
-                💰 Pagado
-              </button>
-
-              <button
-                onClick={() => cambiarEstado(cotizacionSeleccionada.id, 'rechazado')}
-                className="btn-estado btn-rechazado"
-                disabled={soloLectura || cotizacionSeleccionada.estado === 'pagado' || cotizacionSeleccionada.estado === 'rechazado'}
-              >
-                ✗ Rechazado
-              </button>
-            </div>
-          </div>
-
-          <div className="detalle-info">
-            <div className="info-seccion">
-              <h3>Información del Cliente</h3>
-              <div className="info-grid">
-                <div><strong>Nombre:</strong> {cotizacionSeleccionada.nombre_cliente}</div>
-                <div><strong>Email:</strong> {cotizacionSeleccionada.email_cliente}</div>
-                <div><strong>Teléfono:</strong> {cotizacionSeleccionada.telefono_cliente || 'No proporcionado'}</div>
-                <div><strong>Empresa:</strong> {cotizacionSeleccionada.empresa_cliente || 'No proporcionada'}</div>
-              </div>
-            </div>
-
-            {cotizacionSeleccionada.notas && (
-              <div className="info-seccion">
-                <h3>Notas del Cliente</h3>
-                <p className="notas">{cotizacionSeleccionada.notas}</p>
-              </div>
-            )}
-
-            <div className="info-seccion">
-              <h3>Productos Solicitados</h3>
-              <table className="productos-tabla">
-                <thead>
-                  <tr>
-                    <th>Producto</th>
-                    <th>Tipo</th>
-                    <th>Marca</th>
-                    <th>Cantidad</th>
-                    <th>Precio Unit.</th>
-                    <th>Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cotizacionSeleccionada.items?.map((item, index) => (
-                    <tr key={index}>
-                      <td>{item.producto_nombre}</td>
-                      <td><span className="tipo-tag">{item.producto_tipo}</span></td>
-                      <td>{item.producto_marca}</td>
-                      <td className="text-center">{item.cantidad}</td>
-                      <td className="text-right">${parseFloat(item.precio_unitario).toFixed(2)}</td>
-                      <td className="text-right"><strong>${parseFloat(item.subtotal).toFixed(2)}</strong></td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colSpan="5" className="text-right"><strong>TOTAL:</strong></td>
-                    <td className="text-right total-final">${parseFloat(cotizacionSeleccionada.total).toFixed(2)}</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
+        <div className="admin-header">
+          <div>
+            <h1>Gestión de Cotizaciones</h1>
+            <p>Consulta las solicitudes y su estado comercial</p>
           </div>
         </div>
+
+        <GestionCotizacionesPanel
+          gestion={gestion}
+          onVerDetalle={cargarDetalleCotizacion}
+        />
+
       </div>
     );
   }
