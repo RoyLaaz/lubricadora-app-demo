@@ -127,7 +127,10 @@
 .producto-imagen img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 12px;
+  box-sizing: border-box;
+  background-color: #ffffff;
 }
 
 .producto-icono {
@@ -253,4 +256,10 @@
   .producto-acciones {
     grid-template-columns: 1fr;
   }
+}
+
+.catalogo-header .catalogo-nota-demo {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  opacity: 0.85;
 }

@@ -95,6 +95,11 @@ const Catalogo = () => {
       <div className="catalogo-header">
         <h1>Catálogo de Productos</h1>
         <p>Encuentra los mejores productos para tu vehículo</p>
+
+        <p className="catalogo-nota-demo">
+          Imágenes referenciales generadas para la demostración;
+          no representan empaques oficiales de las marcas.
+        </p>
       </div>
 
       <div className="catalogo-content">
