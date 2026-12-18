@@ -108,7 +108,8 @@ const AdminCotizaciones = () => {
   };
 
   const formatearFecha = (fecha) => {
-    return new Date(fecha).toLocaleDateString('es-EC', {
+    return new Date(fecha).toLocaleString('es-EC', {
+      timeZone: 'America/Guayaquil',
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -117,7 +118,6 @@ const AdminCotizaciones = () => {
     });
   };
 
-  
 
   if (cargando) {
     return (
@@ -128,158 +128,271 @@ const AdminCotizaciones = () => {
     );
   }
 
+  // Vista de detalle de una cotización
   if (mostrarDetalle && cotizacionSeleccionada) {
-    const estadoInfo = obtenerEstadoInfo(cotizacionSeleccionada.estado);
+
+    const estadoInfo = obtenerEstadoInfo(
+      cotizacionSeleccionada.estado
+    );
+
+    const opcionesEstado = [
+      {
+        valor: 'pendiente',
+        clase: 'btn-pendiente',
+        texto: '⏳ Pendiente'
+      },
+      {
+        valor: 'en_proceso',
+        clase: 'btn-proceso',
+        texto: '🔄 En proceso'
+      },
+      {
+        valor: 'cotizado',
+        clase: 'btn-cotizado',
+        texto: '✓ Cotizado'
+      },
+      {
+        valor: 'pagado',
+        clase: 'btn-pagado',
+        texto: '💰 Pagado'
+      },
+      {
+        valor: 'rechazado',
+        clase: 'btn-rechazado',
+        texto: '✗ Rechazado'
+      }
+    ];
 
     return (
-      <div className="admin-cotizaciones-container">
+      <div className="admin-cotizacion-detalle">
 
-        <div className="admin-header">
-          <div>
-            <h1>Gestión de Cotizaciones</h1>
-            <p>Consulta las solicitudes y su estado comercial</p>
+        <button
+          onClick={() => setMostrarDetalle(false)}
+          className="btn-volver"
+        >
+          ← Volver a la lista
+        </button>
+
+        <div className="detalle-card">
+
+          {/* Encabezado */}
+          <div className="detalle-header">
+            <div>
+              <h1>
+                Cotización #{cotizacionSeleccionada.id}
+              </h1>
+
+              <p className="detalle-fecha">
+                {formatearFecha(
+                  cotizacionSeleccionada.creado_en
+                )}
+              </p>
+            </div>
+
+            <div
+              className={`estado-badge ${estadoInfo.clase}`}
+            >
+              {estadoInfo.icono} {estadoInfo.texto}
+            </div>
+          </div>
+
+          {/* Control del modo demostrativo */}
+          {soloLectura ? (
+            <div className="detalle-acciones">
+              <h3>Modo demostrativo</h3>
+              <p>
+                Puedes consultar toda la información de la
+                cotización. La modificación de estados está
+                deshabilitada.
+              </p>
+            </div>
+          ) : (
+            <div className="detalle-acciones">
+              <h3>Cambiar estado</h3>
+
+              <div className="botones-estado">
+
+                {opcionesEstado.map(opcion => (
+                  <button
+                    key={opcion.valor}
+                    onClick={() =>
+                      cambiarEstado(
+                        cotizacionSeleccionada.id,
+                        opcion.valor
+                      )
+                    }
+                    className={`btn-estado ${opcion.clase}`}
+                    disabled={
+                      cotizacionSeleccionada.estado ===
+                      opcion.valor
+                    }
+                  >
+                    {opcion.texto}
+                  </button>
+                ))}
+
+              </div>
+            </div>
+          )}
+
+          <div className="detalle-info">
+
+            {/* Información del cliente */}
+            <div className="info-seccion">
+
+              <h3>Información del cliente</h3>
+
+              <div className="info-grid">
+
+                <div>
+                  <strong>Nombre:</strong>
+                  {cotizacionSeleccionada.nombre_cliente}
+                </div>
+
+                <div>
+                  <strong>Email:</strong>
+                  {cotizacionSeleccionada.email_cliente}
+                </div>
+
+                <div>
+                  <strong>Teléfono:</strong>
+                  {cotizacionSeleccionada.telefono_cliente
+                    || 'No proporcionado'}
+                </div>
+
+                <div>
+                  <strong>Empresa:</strong>
+                  {cotizacionSeleccionada.empresa_cliente
+                    || 'No proporcionada'}
+                </div>
+
+              </div>
+            </div>
+
+            {/* Notas del cliente */}
+            {cotizacionSeleccionada.notas && (
+              <div className="info-seccion">
+
+                <h3>Notas del cliente</h3>
+
+                <p className="notas">
+                  {cotizacionSeleccionada.notas}
+                </p>
+
+              </div>
+            )}
+
+            {/* Productos solicitados */}
+            <div className="info-seccion">
+
+              <h3>Productos solicitados</h3>
+
+              <div style={{ overflowX: 'auto' }}>
+
+                <table className="productos-tabla">
+
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Tipo</th>
+                      <th>Marca</th>
+                      <th>Cantidad</th>
+                      <th>Precio unitario</th>
+                      <th>Subtotal</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {cotizacionSeleccionada.items?.map(
+                      (item, index) => (
+
+                      <tr key={item.id ?? index}>
+
+                        <td>
+                          {item.producto_nombre}
+                        </td>
+
+                        <td>
+                          <span className="tipo-tag">
+                            {item.producto_tipo}
+                          </span>
+                        </td>
+
+                        <td>
+                          {item.producto_marca}
+                        </td>
+
+                        <td className="text-center">
+                          {item.cantidad}
+                        </td>
+
+                        <td className="text-right">
+                          ${parseFloat(
+                            item.precio_unitario
+                          ).toFixed(2)}
+                        </td>
+
+                        <td className="text-right">
+                          <strong>
+                            ${parseFloat(
+                              item.subtotal
+                            ).toFixed(2)}
+                          </strong>
+                        </td>
+
+                      </tr>
+                    ))}
+                  </tbody>
+
+                  <tfoot>
+                    <tr>
+
+                      <td
+                        colSpan="5"
+                        className="text-right"
+                      >
+                        <strong>TOTAL:</strong>
+                      </td>
+
+                      <td className="text-right total-final">
+                        ${parseFloat(
+                          cotizacionSeleccionada.total
+                        ).toFixed(2)}
+                      </td>
+
+                    </tr>
+                  </tfoot>
+
+                </table>
+
+              </div>
+
+            </div>
+
           </div>
         </div>
-
-        <GestionCotizacionesPanel
-          gestion={gestion}
-          onVerDetalle={cargarDetalleCotizacion}
-        />
-
       </div>
     );
   }
 
+  // Vista principal de gestión de cotizaciones
   return (
     <div className="admin-cotizaciones-container">
+
       <div className="admin-header">
         <div>
           <h1>Gestión de Cotizaciones</h1>
-          <p>Administra y procesa las solicitudes de cotización</p>
+          <p>
+            Consulta las solicitudes y su estado comercial
+          </p>
         </div>
       </div>
 
-      <div className="estadisticas-grid">
-        <div className="stat-card">
-          <div className="stat-icon">📊</div>
-          <div className="stat-info">
-            <div className="stat-valor">{stats.total}</div>
-            <div className="stat-label">Total</div>
-          </div>
-        </div>
-        <div className="stat-card pendiente">
-          <div className="stat-icon">⏳</div>
-          <div className="stat-info">
-            <div className="stat-valor">{stats.pendientes}</div>
-            <div className="stat-label">Pendientes</div>
-          </div>
-        </div>
-        <div className="stat-card proceso">
-          <div className="stat-icon">🔄</div>
-          <div className="stat-info">
-            <div className="stat-valor">{stats.en_proceso}</div>
-            <div className="stat-label">En Proceso</div>
-          </div>
-        </div>
-        <div className="stat-card cotizado">
-          <div className="stat-icon">✓</div>
-          <div className="stat-info">
-            <div className="stat-valor">{stats.cotizados}</div>
-            <div className="stat-label">Cotizados</div>
-          </div>
-        </div>
-        <div className="stat-card pagado">
-          <div className="stat-icon">💰</div>
-          <div className="stat-info">
-            <div className="stat-valor">{stats.pagados}</div>
-            <div className="stat-label">Pagados</div>
-          </div>
-        </div>
-      </div>
+      <GestionCotizacionesPanel
+        gestion={gestion}
+        onVerDetalle={cargarDetalleCotizacion}
+      />
 
-      <div className="filtros-container">
-        <div className="filtro-busqueda">
-          <input
-            type="text"
-            placeholder="Buscar por nombre, email o #ID..."
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            className="input-busqueda"
-          />
-        </div>
-        <div className="filtro-estado">
-          <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}>
-            <option value="">Todos los estados</option>
-            <option value="pendiente">Pendientes</option>
-            <option value="en_proceso">En Proceso</option>
-            <option value="cotizado">Cotizados</option>
-            <option value="pagado">Pagados</option>
-            <option value="rechazado">Rechazados</option>
-          </select>
-        </div>
-        <div className="info-contador">
-          {cotizacionesFiltradas.length} cotizaciones
-        </div>
-      </div>
-
-      <div className="cotizaciones-lista">
-        {cotizacionesFiltradas.map(cotizacion => {
-          const estadoInfo = obtenerEstadoInfo(cotizacion.estado);
-          
-          return (
-            <div key={cotizacion.id} className="cotizacion-item">
-              <div className="cotizacion-header">
-                <div className="cotizacion-id">
-                  <span className="id-label">#{cotizacion.id}</span>
-                  <span className="fecha-small">{formatearFecha(cotizacion.creado_en)}</span>
-                </div>
-                <div className={`estado-badge ${estadoInfo.clase}`}>
-                  {estadoInfo.icono} {estadoInfo.texto}
-                </div>
-              </div>
-
-              <div className="cotizacion-body">
-                <div className="cliente-info">
-                  <div className="info-row">
-                    <span className="info-icon">👤</span>
-                    <span>{cotizacion.nombre_cliente}</span>
-                  </div>
-                  <div className="info-row">
-                    <span className="info-icon">✉️</span>
-                    <span>{cotizacion.email_cliente}</span>
-                  </div>
-                  {cotizacion.empresa_cliente && (
-                    <div className="info-row">
-                      <span className="info-icon">🏢</span>
-                      <span>{cotizacion.empresa_cliente}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="cotizacion-total">
-                  <span className="total-label">Total:</span>
-                  <span className="total-valor">${parseFloat(cotizacion.total).toFixed(2)}</span>
-                </div>
-              </div>
-
-              <div className="cotizacion-footer">
-                <button
-                  onClick={() => cargarDetalleCotizacion(cotizacion.id)}
-                  className="btn btn-primary btn-small"
-                >
-                  {soloLectura ? 'Ver detalle' : 'Ver detalle y gestionar'}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {cotizacionesFiltradas.length === 0 && (
-        <div className="lista-vacia">
-          <p>No se encontraron cotizaciones</p>
-        </div>
-      )}
     </div>
   );
 };
