@@ -84,7 +84,21 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const esAdmin = () => usuario?.rol === 'admin';
+  // Configuración del modo demostrativo
+  const modoDemo =
+    import.meta.env.VITE_DEMO_MODE === 'true';
+
+  // Acceso al panel administrativo
+  const esAdmin = () =>
+    ['admin', 'admin_demo'].includes(usuario?.rol);
+
+  // Identificación del administrador real
+  const esAdminReal = () =>
+    usuario?.rol === 'admin';
+
+  // Permiso para modificar información
+  const puedeEditarAdmin = () =>
+    esAdminReal() && !modoDemo;
 
   const value = {
     usuario,
@@ -93,7 +107,10 @@ export const AuthProvider = ({ children }) => {
     registrar,
     logout,
     actualizarPerfil,
-    esAdmin
+    modoDemo,
+    esAdmin,
+    esAdminReal,
+    puedeEditarAdmin
   };
 
   return (
