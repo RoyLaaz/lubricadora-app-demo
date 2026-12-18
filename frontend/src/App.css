@@ -1,0 +1,76 @@
+/* RESET GLOBAL */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ROOT */
+#root {
+  min-height: 100vh;
+}
+
+/* APP */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f9fafb;
+}
+
+/* CONTENIDO PRINCIPAL */
+.main-content {
+  flex: 1;
+  padding-top: 80px; /* navbar desktop (70px + margen) */
+  padding-bottom: 2rem;
+
+  display: flex;
+  justify-content: center; /* CENTRADO HORIZONTAL */
+}
+
+/* CONTENEDOR REAL DEL CONTENIDO */
+/* CONTENEDOR CENTRAL REAL */
+.content-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;          /* 🔥 CENTRADO REAL */
+  padding: 0 1.5rem;
+}
+
+
+/* FOOTER */
+.footer {
+  background-color: #111827;
+  color: #e5e7eb;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+}
+
+/* AJUSTE MOBILE */
+@media (max-width: 768px) {
+  .main-content {
+    padding-top: 70px; /* navbar mobile (60px + margen) */
+  }
+
+  .main-content > * {
+    padding: 0 1rem;
+  }
+}
+
+.aviso-demo {
+  padding: 12px 16px;
+  margin: 16px 0;
+  background-color: #eef6ff;
+  border: 1px solid #93bce8;
+  border-radius: 8px;
+  color: #174b80;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-productos-container button:disabled,
+.admin-cotizacion-detalle button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

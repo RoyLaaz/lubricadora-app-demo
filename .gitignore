@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Compilaciones
+dist/
+build/
+
+# Registros
+*.log
+logs/
+
+# Configuraciones locales
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Archivos de respaldo
+*.bak
+*.backup
+*.dump
+
+# Cobertura de pruebas
+coverage/
+
+# Claves privadas
+*.pem
+*.key
+
+# Script de inicialización del administrador real
+/backend/init-admin.js

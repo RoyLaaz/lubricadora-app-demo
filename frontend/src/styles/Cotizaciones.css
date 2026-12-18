@@ -1,0 +1,406 @@
+.cotizaciones-loading {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.cotizaciones-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.cotizaciones-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.cotizaciones-header h1 {
+  font-size: 36px;
+  color: #1f2937;
+  margin-bottom: 10px;
+}
+
+.cotizaciones-header p {
+  font-size: 18px;
+  color: #6b7280;
+}
+
+.cotizaciones-vacio {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.vacio-icon {
+  font-size: 100px;
+  opacity: 0.3;
+  margin-bottom: 20px;
+}
+
+.cotizaciones-vacio h2 {
+  font-size: 28px;
+  color: #1f2937;
+  margin-bottom: 15px;
+}
+
+.cotizaciones-vacio p {
+  font-size: 16px;
+  color: #6b7280;
+  margin-bottom: 30px;
+}
+
+.cotizaciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 25px;
+}
+
+.cotizacion-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cotizacion-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  border-bottom: 2px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.card-header h3 {
+  font-size: 20px;
+  color: #1f2937;
+  margin-bottom: 5px;
+}
+
+.card-fecha {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-en-proceso {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-cotizado {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-pagado {
+  background: #F4B6FC;
+  color: #693170;
+}
+
+
+.badge-rechazado {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.card-info {
+  margin-bottom: 20px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.info-icon {
+  font-size: 16px;
+}
+
+.card-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: #f9fafb;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-total .total {
+  font-size: 24px;
+  color: #667eea;
+}
+
+.card-footer {
+  padding: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.card-footer button {
+  width: 100%;
+}
+
+/* Detalle de Cotización */
+.cotizacion-detalle-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.btn-volver {
+  background: transparent;
+  border: none;
+  color: #667eea;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 10px;
+  margin-bottom: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.3s ease;
+}
+
+.btn-volver:hover {
+  color: #5568d3;
+  transform: translateX(-5px);
+}
+
+.cotizacion-detalle-card {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.detalle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 25px;
+  border-bottom: 2px solid #e5e7eb;
+  margin-bottom: 25px;
+}
+
+.detalle-header h1 {
+  font-size: 32px;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.detalle-fecha {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.detalle-estado-info {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.detalle-estado-info p {
+  color: #4b5563;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.detalle-informacion {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.info-seccion {
+  background: #f9fafb;
+  padding: 25px;
+  border-radius: 12px;
+}
+
+.info-seccion h3 {
+  font-size: 20px;
+  color: #1f2937;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.info-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.info-label {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-campo span:last-child {
+  color: #1f2937;
+  font-size: 15px;
+}
+
+.notas-texto {
+  color: #4b5563;
+  line-height: 1.7;
+  padding: 15px;
+  background: white;
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+}
+
+.productos-tabla {
+  overflow-x: auto;
+}
+
+.productos-tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.productos-tabla th {
+  background: #667eea;
+  color: white;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.productos-tabla td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #4b5563;
+}
+
+.productos-tabla tbody tr:hover {
+  background: #f9fafb;
+}
+
+.tipo-badge {
+  display: inline-block;
+  background: #e0e7ff;
+  color: #4338ca;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.cantidad-cell {
+  text-align: center;
+  font-weight: 600;
+}
+
+.precio-cell {
+  text-align: right;
+}
+
+.productos-tabla tfoot tr {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+
+.productos-tabla tfoot td {
+  border: none;
+  padding: 15px 12px;
+}
+
+.total-label {
+  font-weight: 600;
+  font-size: 16px;
+  color: #1f2937;
+}
+
+.total-precio {
+  font-size: 24px;
+  font-weight: bold;
+  color: #667eea;
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+  .cotizaciones-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .cotizacion-detalle-card {
+    padding: 25px 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cotizaciones-header h1 {
+    font-size: 28px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .productos-tabla {
+    font-size: 14px;
+  }
+
+  .productos-tabla th,
+  .productos-tabla td {
+    padding: 8px;
+  }
+}

@@ -1,0 +1,200 @@
+.navbar {
+  background: linear-gradient(135deg, #242c34 0%, #2d3d55 100%);
+  color: white;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* CONTENEDOR */
+.navbar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+}
+
+/* LOGO */
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 2px;          /* 🔥 balance visual */
+  text-decoration: none;
+}
+
+.logo-text {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.3px;
+}
+
+
+.logo-img {
+  height: 38px;              /* tamaño ideal navbar */
+  width: auto;
+  object-fit: contain;
+}
+
+
+.logo-icon {
+  font-size: 28px;
+}
+
+/* MENU */
+.navbar-menu {
+  display: flex;
+  list-style: none;
+  gap: 21px;
+  align-items: center;
+}
+
+/* LINKS */
+.navbar-menu li a,
+.navbar-menu li button {
+  color: #e5e7eb;
+  text-decoration: none;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  position: relative;
+  padding: 6px 0;
+  transition: color 0.3s ease;
+}
+
+/* EFECTO SUBRAYADO */
+.navbar-menu li a::after,
+.navbar-menu li button::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #f59e0b;
+  transition: width 0.3s ease;
+}
+
+.navbar-menu li a:hover,
+.navbar-menu li button:hover {
+  color: #ffffff;
+}
+
+.navbar-menu li a:hover::after,
+.navbar-menu li button:hover::after {
+  width: 100%;
+}
+
+/* USUARIO */
+.navbar-user {
+  background: rgba(253, 253, 253, 0.4);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+/* LOGOUT */
+.btn-logout {
+  background: #dc2626;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.btn-logout:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+
+/* CARRITO */
+.carrito-link {
+  position: relative;
+  font-size: 16px;
+}
+
+.carrito-badge {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  background: #f59e0b;
+  color: #1f2933;
+  border-radius: 999px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* MENU HAMBURGUESA */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 26px;
+  height: 3px;
+  background: #f8fafc;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .navbar-container {
+    height: 60px;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .navbar-menu {
+    position: fixed;
+    top: 60px;
+    left: -100%;
+    width: 100%;
+    height: calc(100vh - 60px);
+    background: linear-gradient(180deg, #020617, #020617);
+    flex-direction: column;
+    padding: 32px;
+    gap: 20px;
+    transition: left 0.3s ease;
+    overflow-y: auto;
+  }
+
+  .navbar-menu.active {
+    left: 0;
+  }
+
+  .navbar-menu li {
+    width: 100%;
+  }
+
+  .navbar-menu li a,
+  .navbar-menu li button {
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    font-size: 16px;
+  }
+}

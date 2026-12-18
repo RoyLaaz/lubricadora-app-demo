@@ -1,0 +1,502 @@
+.admin-cotizaciones-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.estadisticas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.stat-icon {
+  font-size: 40px;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-valor {
+  font-size: 32px;
+  font-weight: bold;
+  color: #1f2937;
+  line-height: 1;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-card.pendiente {
+  border-left: 4px solid #f59e0b;
+}
+
+.stat-card.proceso {
+  border-left: 4px solid #3b82f6;
+}
+
+.stat-card.pagado {
+  border-left: 4px solid #DA51ED;
+}
+
+.stat-card.cotizado {
+  border-left: 4px solid #10b981;
+}
+
+.filtros-container {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 15px;
+  margin-bottom: 25px;
+  align-items: center;
+}
+
+.cotizaciones-lista {
+  display: grid;
+  gap: 20px;
+}
+
+.cotizacion-item {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cotizacion-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.cotizacion-header {
+  padding: 20px 25px;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  border-bottom: 2px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cotizacion-id {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.id-label {
+  font-size: 20px;
+  font-weight: bold;
+  color: #1f2937;
+}
+
+.fecha-small {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.estado-badge {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.estado-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.estado-proceso {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.estado-cotizado {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.estado-pagado {
+  background: #fef3c7;
+  color: #55400e;
+}
+
+.estado-rechazado {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.cotizacion-body {
+  padding: 25px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 30px;
+  align-items: center;
+}
+
+.cliente-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.info-icon {
+  font-size: 16px;
+}
+
+.cotizacion-total {
+  text-align: right;
+}
+
+.total-label {
+  display: block;
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 5px;
+}
+
+.total-valor {
+  display: block;
+  font-size: 28px;
+  font-weight: bold;
+  color: #667eea;
+}
+
+.cotizacion-footer {
+  padding: 20px 25px;
+  border-top: 1px solid #e5e7eb;
+  text-align: right;
+}
+
+.btn-small {
+  padding: 10px 20px;
+  font-size: 14px;
+}
+
+.lista-vacia {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+/* Detalle de Cotización */
+.admin-cotizacion-detalle {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.detalle-card {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.detalle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 25px;
+  border-bottom: 2px solid #e5e7eb;
+  margin-bottom: 30px;
+}
+
+.detalle-header h1 {
+  font-size: 32px;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.detalle-fecha {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.detalle-acciones {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+
+.detalle-acciones h3 {
+  font-size: 18px;
+  color: #1f2937;
+  margin-bottom: 15px;
+}
+
+.botones-estado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.btn-estado {
+  padding: 12px 20px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+.btn-estado:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fbbf24;
+}
+
+.btn-pendiente:hover:not(:disabled) {
+  background: #fde68a;
+  transform: translateY(-2px);
+}
+
+.btn-proceso {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #60a5fa;
+}
+
+.btn-proceso:hover:not(:disabled) {
+  background: #bfdbfe;
+  transform: translateY(-2px);
+}
+
+.btn-cotizado {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #34d399;
+}
+
+.btn-cotizado:hover:not(:disabled) {
+  background: #a7f3d0;
+  transform: translateY(-2px);
+}
+
+.btn-pagado {
+  background: #dcfce7;       
+  color: #166534;            
+  border-color: #22c55e;    
+}
+
+.btn-pagado:hover:not(:disabled) {
+  background: #bbf7d0;
+  transform: translateY(-2px);
+}
+
+
+.btn-rechazado {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #f87171;
+}
+
+.btn-rechazado:hover:not(:disabled) {
+  background: #fecaca;
+  transform: translateY(-2px);
+}
+
+.detalle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.info-seccion {
+  background: #f9fafb;
+  padding: 25px;
+  border-radius: 12px;
+}
+
+.info-seccion h3 {
+  font-size: 18px;
+  color: #1f2937;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.info-grid div {
+  padding: 10px;
+  background: white;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.info-grid strong {
+  color: #1f2937;
+  margin-right: 8px;
+}
+
+.notas {
+  padding: 15px;
+  background: white;
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.productos-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.productos-tabla th {
+  background: #667eea;
+  color: white;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.productos-tabla td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #4b5563;
+}
+
+.productos-tabla tbody tr:hover {
+  background: #f9fafb;
+}
+
+.tipo-tag {
+  display: inline-block;
+  background: #e0e7ff;
+  color: #4338ca;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.productos-tabla tfoot {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+
+.productos-tabla tfoot td {
+  border: none;
+  padding: 15px 12px;
+  font-weight: 600;
+}
+
+.total-final {
+  font-size: 20px;
+  color: #667eea;
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+  .estadisticas-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filtros-container {
+    grid-template-columns: 1fr;
+  }
+
+  .cotizacion-body {
+    grid-template-columns: 1fr;
+  }
+
+  .cotizacion-total {
+    text-align: left;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .botones-estado {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-card {
+    padding: 25px 20px;
+  }
+
+  .detalle-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+
+@media (max-width: 640px) {
+  .estadisticas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 20px;
+  }
+
+  .productos-tabla {
+    font-size: 13px;
+  }
+
+  .productos-tabla th,
+  .productos-tabla td {
+    padding: 8px;
+  }
+}
