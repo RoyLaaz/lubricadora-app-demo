@@ -129,3 +129,32 @@ INSERT INTO productos (nombre, descripcion, tipo, marca, precio, stock, tipo_adi
 ('Aditivo Limpiador Motor', 'Limpia el sistema interno del motor', 'aditivo', 'Liqui Moly', 15.99, 100, 'limpiador', 'Motor'),
 ('Aditivo Octanaje', 'Mejora el octanaje de la gasolina', 'aditivo', 'STP', 9.99, 120, 'mejora_combustible', 'Combustible'),
 ('Aditivo Anti-fugas', 'Sella pequeñas fugas de aceite', 'aditivo', 'Bardahl', 22.50, 80, 'sellador', 'Sistema de aceite');
+
+WITH mapa(nombre, marca, ruta) AS (
+    VALUES
+        ('Aceite Motor 5W-30 Sintético', 'Castrol', '/images/productos/aceite-5w30.webp'),
+        ('Aceite Motor 10W-40 Semi-Sintético', 'Mobil', '/images/productos/aceite-10w40.webp'),
+        ('Aceite Motor 20W-50 Mineral', 'Valvoline', '/images/productos/aceite-20w50.webp'),
+        ('Aceite Motor 0W-20 Sintético', 'Shell', '/images/productos/aceite-0w20.webp'),
+        ('Filtro de Aceite Premium', 'Mann', '/images/productos/filtro-aceite.webp'),
+        ('Filtro de Aire Deportivo', 'K&N', '/images/productos/filtro-aire.webp'),
+        ('Filtro de Combustible', 'Bosch', '/images/productos/filtro-combustible.webp'),
+        ('Aditivo Limpiador Motor', 'Liqui Moly', '/images/productos/aditivo-limpiador.webp'),
+        ('Aditivo Octanaje', 'STP', '/images/productos/aditivo-octanaje.webp'),
+        ('Aditivo Anti-fugas', 'Bardahl', '/images/productos/aditivo-antifugas.webp')
+),
+objetivos AS (
+    SELECT p.id, m.ruta
+    FROM public.productos AS p
+    JOIN mapa AS m
+        ON p.nombre = m.nombre AND p.marca = m.marca
+),
+validacion AS (
+    SELECT COUNT(*) = 10 AND COUNT(DISTINCT ruta) = 10 AS correcto
+    FROM objetivos
+)
+UPDATE public.productos AS p
+SET imagen_url = o.ruta
+FROM objetivos AS o, validacion AS v
+WHERE p.id = o.id AND v.correcto
+RETURNING p.id, p.nombre, p.marca, p.imagen_url;
