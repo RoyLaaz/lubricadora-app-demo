@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const cotizacionesController = require('../controllers/cotizacionesController');
+const dashboardController = require('../controllers/dashboardController');
 const { verificarToken, verificarTokenOpcional, verificarAdmin, verificarPanelAdmin } = require('../middleware/auth');
 const { middlewareCaptcha } = require('../utils/captcha');
 
@@ -9,6 +10,10 @@ router.post('/', verificarTokenOpcional, middlewareCaptcha('v2'), cotizacionesCo
 
 // Rutas protegidas para clientes y admin
 router.get('/', verificarToken, cotizacionesController.listarCotizaciones);
+
+// Dashboard comercial: acceso administrativo
+router.get('/reportes/dashboard', verificarToken, verificarPanelAdmin, dashboardController.obtenerDashboard);
+
 router.get('/:id', verificarToken, cotizacionesController.obtenerCotizacionPorId);
 
 // Rutas solo para admin
