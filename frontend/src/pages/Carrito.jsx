@@ -73,7 +73,7 @@ const Carrito = () => {
       }, 1500);
     } catch (error) {
       toast.error(error.response?.data?.mensaje || 'Error al enviar cotización');
-      console.error('Error:', error);
+      console.error('Error:', error.response?.status ?? 'sin respuesta');
     } finally {
       setEnviando(false);
     }

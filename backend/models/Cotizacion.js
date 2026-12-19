@@ -1,5 +1,6 @@
 const pool = require('../config/database');
 const Producto = require('./Producto');
+const { ErrorSolicitud } = require('../utils/errores');
 
 class Cotizacion {
   static async crear(datos, items) {
@@ -46,20 +47,12 @@ class Cotizacion {
           cantidad <= 0 ||
           cantidad > 999
         ) {
-          const error = new Error(
-            'Producto o cantidad inválidos'
-          );
-          error.statusCode = 400;
-          throw error;
+          throw new ErrorSolicitud(400, 'Producto o cantidad inválidos');
         }
 
         // Evitar productos duplicados
         if (productosProcesados.has(productoId)) {
-          const error = new Error(
-            'La cotización contiene productos duplicados'
-          );
-          error.statusCode = 400;
-          throw error;
+          throw new ErrorSolicitud(400, 'La cotización contiene productos duplicados');
         }
 
         productosProcesados.add(productoId);
@@ -93,11 +86,7 @@ class Cotizacion {
         );
 
         if (resultItem.rowCount === 0) {
-          const error = new Error(
-            'El producto no está disponible para cotización'
-          );
-          error.statusCode = 409;
-          throw error;
+          throw new ErrorSolicitud(409, 'El producto no está disponible para cotización');
         }
 
         itemsCreados.push(resultItem.rows[0]);
@@ -180,13 +169,13 @@ class Cotizacion {
     }
 
     if (filtros.fecha_desde) {
-      query += ` AND c.creado_en >= $${contador}`;
+      query += ` AND c.creado_en >= ((($${contador}::date)::timestamp AT TIME ZONE 'America/Guayaquil') AT TIME ZONE 'UTC')`;
       valores.push(filtros.fecha_desde);
       contador++;
     }
 
     if (filtros.fecha_hasta) {
-      query += ` AND c.creado_en <= $${contador}`;
+      query += ` AND c.creado_en < ((($${contador}::date + 1)::timestamp AT TIME ZONE 'America/Guayaquil') AT TIME ZONE 'UTC')`;
       valores.push(filtros.fecha_hasta);
       contador++;
     }
@@ -218,9 +207,7 @@ class Cotizacion {
     ];
 
     if (!estadosValidos.includes(nuevoEstado)) {
-      const error = new Error('Estado de cotización inválido');
-      error.statusCode = 400;
-      throw error;
+      throw new ErrorSolicitud(400, 'Estado de cotización inválido');
     }
 
     const client = await pool.connect();
@@ -238,29 +225,19 @@ class Cotizacion {
       );
 
       if (resultadoEstado.rowCount === 0) {
-        const error = new Error('Cotización no encontrada');
-        error.statusCode = 404;
-        throw error;
+        throw new ErrorSolicitud(404, 'Cotización no encontrada');
       }
 
       const estadoAnterior = resultadoEstado.rows[0].estado;
 
       // 2. Evitar repetir el mismo estado
       if (estadoAnterior === nuevoEstado) {
-        const error = new Error(
-          'La cotización ya se encuentra en ese estado'
-        );
-        error.statusCode = 409;
-        throw error;
+        throw new ErrorSolicitud(409, 'La cotización ya se encuentra en ese estado');
       }
 
       // 3. Impedir modificar una cotización ya pagada
       if (estadoAnterior === 'pagado') {
-        const error = new Error(
-          'Una cotización pagada no puede cambiar de estado'
-        );
-        error.statusCode = 409;
-        throw error;
+        throw new ErrorSolicitud(409, 'Una cotización pagada no puede cambiar de estado');
       }
 
       // 4. Descontar inventario únicamente al marcar como pagada
@@ -274,11 +251,7 @@ class Cotizacion {
         );
 
         if (resultadoItems.rowCount === 0) {
-          const error = new Error(
-            'La cotización no contiene productos'
-          );
-          error.statusCode = 409;
-          throw error;
+          throw new ErrorSolicitud(409, 'La cotización no contiene productos');
         }
 
         for (const item of resultadoItems.rows) {

@@ -22,7 +22,7 @@ const Cotizaciones = () => {
       setCotizaciones(response.data.cotizaciones);
     } catch (error) {
       toast.error('Error al cargar cotizaciones');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     } finally {
       setCargando(false);
     }
@@ -35,7 +35,7 @@ const Cotizaciones = () => {
       setMostrarDetalle(true);
     } catch (error) {
       toast.error('Error al cargar detalle de cotización');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     }
   };
 

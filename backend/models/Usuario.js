@@ -1,5 +1,6 @@
 const pool = require('../config/database');
 const bcrypt = require('bcryptjs');
+const { validarPerfil } = require('../utils/validacion');
 
 class Usuario {
   static async crear(nombre, email, password, rol = 'cliente', telefono = null, empresa = null) {
@@ -35,36 +36,21 @@ class Usuario {
   }
 
   static async actualizar(id, datos) {
+    const entradas = Object.entries(validarPerfil(datos));
     const campos = [];
     const valores = [];
-    let contador = 1;
-
-    Object.keys(datos).forEach(key => {
-      if (datos[key] !== undefined && key !== 'password') {
-        campos.push(`${key} = $${contador}`);
-        valores.push(datos[key]);
-        contador++;
-      }
-    });
-
-    if (datos.password) {
-      const hashedPassword = await bcrypt.hash(datos.password, 10);
-      campos.push(`password = $${contador}`);
-      valores.push(hashedPassword);
-      contador++;
+    for (const [campo, valor] of entradas) {
+      valores.push(campo === 'password' ? await bcrypt.hash(valor, 10) : valor);
+      campos.push(`${campo} = $${valores.length}`);
     }
-
     valores.push(id);
-    
     const query = `
-      UPDATE usuarios 
-      SET ${campos.join(', ')}
-      WHERE id = $${contador}
+      UPDATE usuarios SET ${campos.join(', ')}
+      WHERE id = $${valores.length}
       RETURNING id, nombre, email, rol, telefono, empresa, actualizado_en
     `;
-    
-    const result = await pool.query(query, valores);
-    return result.rows[0];
+    const resultado = await pool.query(query, valores);
+    return resultado.rows[0];
   }
 
   static async eliminar(id) {

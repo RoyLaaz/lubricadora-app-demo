@@ -135,11 +135,12 @@ Nota: las operaciones administrativas de escritura solo están disponibles fuera
 
 Principales controles implementados:
 
-- Autenticación mediante JWT y contraseñas almacenadas con hash bcrypt.
+- Autenticación mediante JWT (HS256, sesiones de 2 horas) y contraseñas almacenadas con hash bcrypt.
 - Autorización de rutas administrativas en el backend, además de la navegación controlada en el frontend.
-- Protección global de solo lectura cuando `DEMO_MODE=true`, con autenticación habilitada.
-- Consultas parametrizadas para la recuperación y búsqueda de datos.
-- Limitación temporal de solicitudes, CORS y cabeceras HTTP mediante Helmet.
+- Protección global de solo lectura activada por defecto (solo `DEMO_MODE=false` habilita la escritura); el administrador demostrativo está restringido al modo demo.
+- Consultas parametrizadas, listas de campos autorizados para las actualizaciones y validación de entradas en el backend.
+- Limitación temporal de solicitudes y de intentos de inicio de sesión, límite de tamaño del cuerpo, CORS y cabeceras HTTP mediante Helmet.
+- Errores HTTP controlados sin exposición de mensajes internos ni credenciales.
 - Datos ficticios y funcionalidades de correo deshabilitadas en la demostración.
 
 El modo demostrativo es una medida de control de acceso y no sustituye una auditoría de seguridad, pruebas de penetración ni otros controles requeridos para producción.
@@ -292,6 +293,14 @@ Accede a `http://localhost:3000` y utiliza las cuentas demostrativas descritas a
 ## Pruebas y validación
 
 La implementación ha sido revisada mediante casos de prueba para la búsqueda, filtros combinados, ordenamiento, rangos de fechas, períodos vacíos, cálculos de indicadores y validación de parámetros del dashboard. La comprobación de una instalación local nueva desde SQL y de los tamaños de pantalla forma parte de las verificaciones recomendadas antes de publicar el repositorio.
+
+Para ejecutar las pruebas aisladas de seguridad (sin conexión a PostgreSQL ni servicios externos), desde la carpeta `backend`:
+
+```bash
+node --test tests/seguridad.test.cjs
+```
+
+Estas verificaciones complementan las pruebas funcionales y no reemplazan una auditoría de dependencias (`npm audit`) ni la comprobación de la aplicación desplegada. Los listados de productos y cotizaciones tienen un máximo de 500 registros por respuesta; para volúmenes mayores se requiere paginación integrada en la interfaz.
 
 ## Alcance del proyecto
 

@@ -47,7 +47,7 @@ export default function useCatalogo(filtros) {
       })
       .catch(error => {
         if (!vigente || controller.signal.aborted) return;
-        console.error('Error al cargar opciones de filtros:', error);
+        console.error('Error al cargar opciones de filtros:', error.response?.status ?? 'sin respuesta');
         setErrorOpciones('No se pudieron cargar algunas opciones de los filtros.');
       });
 
@@ -86,7 +86,7 @@ export default function useCatalogo(filtros) {
         setProductos(data.productos);
       } catch (error) {
         if (!vigente || controller.signal.aborted) return;
-        console.error('Error al cargar productos:', error);
+        console.error('Error al cargar productos:', error.response?.status ?? 'sin respuesta');
         setProductos([]);
         setErrorProductos(mensajeError(error));
       } finally {

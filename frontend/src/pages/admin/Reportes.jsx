@@ -96,7 +96,7 @@ export default function Reportes() {
       setAnios(data.dashboard.anios);
     }).catch(error => {
       if (!vigente || controller.signal.aborted) return;
-      console.error('Error al cargar dashboard:', error);
+      console.error('Error al cargar dashboard:', error.response?.status ?? 'sin respuesta');
       const status = error.response?.status;
       setErrorCarga(
         status === 403 ? 'Tu cuenta no tiene permiso para consultar el dashboard.' :

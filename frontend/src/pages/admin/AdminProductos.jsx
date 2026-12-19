@@ -43,7 +43,7 @@ const AdminProductos = () => {
       setProductos(response.data.productos);
     } catch (error) {
       toast.error('Error al cargar productos');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     } finally {
       setCargando(false);
     }
@@ -137,7 +137,7 @@ const AdminProductos = () => {
       cerrarModal();
     } catch (error) {
       toast.error(error.response?.data?.mensaje || 'Error al guardar producto');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     }
   };
 
@@ -157,7 +157,7 @@ const AdminProductos = () => {
       cargarProductos();
     } catch (error) {
       toast.error('Error al eliminar producto');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     }
   };
 

@@ -1,4 +1,5 @@
 const Dashboard = require('../models/Dashboard');
+const { registrarError } = require('../utils/errores');
 const { validarPeriodo } = require('../utils/dashboardPeriodo');
 
 const obtenerDashboard = async (req, res) => {
@@ -14,7 +15,7 @@ const obtenerDashboard = async (req, res) => {
     const dashboard = await Dashboard.obtenerDashboard(periodo.anio, periodo.mes);
     return res.json({ periodo, dashboard });
   } catch (error) {
-    console.error('Error al obtener dashboard:', error);
+    registrarError('Error al obtener dashboard', error);
     return res.status(500).json({
       error: 'No se pudo obtener el dashboard',
       mensaje: 'Intenta nuevamente.'

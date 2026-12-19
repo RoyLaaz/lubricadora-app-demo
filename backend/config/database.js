@@ -1,4 +1,5 @@
 const { Pool } = require('pg');
+const { registrarError } = require('../utils/errores');
 require('dotenv').config();
 
 const pool = new Pool(
@@ -20,7 +21,7 @@ pool.on('connect', () => {
 });
 
 pool.on('error', (err) => {
-  console.error('❌ Error inesperado en la base de datos:', err);
+  registrarError('Error inesperado en la base de datos', err);
   process.exit(-1);
 });
 

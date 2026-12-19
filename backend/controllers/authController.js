@@ -1,166 +1,60 @@
 const Usuario = require('../models/Usuario');
 const { generarToken } = require('../middleware/auth');
+const { objeto, texto, email, clave } = require('../utils/validacion');
+const { responderError, ErrorSolicitud } = require('../utils/errores');
+const { rolPermitido, modoDemo } = require('../config/seguridad');
 
-// Registro de usuario
+function datosPublicos(usuario) {
+  const { id, nombre, email, rol, telefono, empresa } = usuario;
+  return { id, nombre, email, rol, telefono, empresa };
+}
+
 const registrar = async (req, res) => {
   try {
-    const { nombre, email, password, telefono, empresa } = req.body;
-
-    // Validaciones básicas
-    if (!nombre || !email || !password) {
-      return res.status(400).json({ 
-        error: 'Datos incompletos',
-        mensaje: 'Nombre, email y contraseña son requeridos' 
-      });
-    }
-
-    // Verificar si el email ya existe
-    const usuarioExistente = await Usuario.obtenerPorEmail(email);
-    if (usuarioExistente) {
-      return res.status(409).json({ 
-        error: 'Email ya registrado',
-        mensaje: 'Ya existe una cuenta con este email' 
-      });
-    }
-
-    // Crear usuario (por defecto es cliente)
-    const nuevoUsuario = await Usuario.crear(nombre, email, password, 'cliente', telefono, empresa);
-    
-    // Generar token
-    const token = generarToken(nuevoUsuario);
-
-    res.status(201).json({
-      mensaje: 'Usuario registrado exitosamente',
-      usuario: {
-        id: nuevoUsuario.id,
-        nombre: nuevoUsuario.nombre,
-        email: nuevoUsuario.email,
-        rol: nuevoUsuario.rol
-      },
-      token
-    });
-
+    if (modoDemo()) throw new ErrorSolicitud(403, 'El registro está deshabilitado en modo demostrativo');
+    objeto(req.body, ['nombre', 'email', 'password', 'telefono', 'empresa']);
+    const nombre = texto(req.body.nombre, 'Nombre', 100, true);
+    const correo = email(req.body.email);
+    const password = clave(req.body.password, true);
+    const telefono = texto(req.body.telefono, 'Teléfono', 20);
+    const empresa = texto(req.body.empresa, 'Empresa', 150);
+    if (await Usuario.obtenerPorEmail(correo)) throw new ErrorSolicitud(409, 'Ya existe una cuenta con este email');
+    // El cliente nunca elige su rol.
+    const usuario = await Usuario.crear(nombre, correo, password, 'cliente', telefono, empresa);
+    return res.status(201).json({ mensaje: 'Usuario registrado exitosamente', usuario: datosPublicos(usuario), token: generarToken(usuario) });
   } catch (error) {
-    console.error('Error en registro:', error);
-    res.status(500).json({ 
-      error: 'Error al registrar usuario',
-      mensaje: error.message 
-    });
+    return responderError(res, error, 'Error al registrar usuario');
   }
 };
 
-// Login
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ 
-        error: 'Datos incompletos',
-        mensaje: 'Email y contraseña son requeridos' 
-      });
+    objeto(req.body, ['email', 'password']);
+    const correo = email(req.body.email);
+    const password = clave(req.body.password);
+    const usuario = await Usuario.obtenerPorEmail(correo);
+    if (!usuario || !(await Usuario.verificarPassword(password, usuario.password)) || !rolPermitido(usuario.rol)) {
+      throw new ErrorSolicitud(401, 'Email o contraseña incorrectos');
     }
-
-    // Buscar usuario
-    const usuario = await Usuario.obtenerPorEmail(email);
-    if (!usuario) {
-      return res.status(401).json({ 
-        error: 'Credenciales inválidas',
-        mensaje: 'Email o contraseña incorrectos' 
-      });
-    }
-
-    // Verificar contraseña
-    const passwordValido = await Usuario.verificarPassword(password, usuario.password);
-    if (!passwordValido) {
-      return res.status(401).json({ 
-        error: 'Credenciales inválidas',
-        mensaje: 'Email o contraseña incorrectos' 
-      });
-    }
-
-    // Generar token
-    const token = generarToken(usuario);
-
-    res.json({
-      mensaje: 'Login exitoso',
-      usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        email: usuario.email,
-        rol: usuario.rol,
-        telefono: usuario.telefono,
-        empresa: usuario.empresa
-      },
-      token
-    });
-
+    return res.json({ mensaje: 'Login exitoso', usuario: datosPublicos(usuario), token: generarToken(usuario) });
   } catch (error) {
-    console.error('Error en login:', error);
-    res.status(500).json({ 
-      error: 'Error al iniciar sesión',
-      mensaje: error.message 
-    });
+    return responderError(res, error, 'Error al iniciar sesión');
   }
 };
 
-// Obtener perfil del usuario autenticado
 const obtenerPerfil = async (req, res) => {
-  try {
-    res.json({
-      usuario: {
-        id: req.usuario.id,
-        nombre: req.usuario.nombre,
-        email: req.usuario.email,
-        rol: req.usuario.rol,
-        telefono: req.usuario.telefono,
-        empresa: req.usuario.empresa
-      }
-    });
-  } catch (error) {
-    console.error('Error al obtener perfil:', error);
-    res.status(500).json({ 
-      error: 'Error al obtener perfil',
-      mensaje: error.message 
-    });
-  }
+  return res.json({ usuario: datosPublicos(req.usuario) });
 };
 
-// Actualizar perfil
 const actualizarPerfil = async (req, res) => {
-  if (req.usuario.rol === 'admin_demo') {
-    return res.status(403).json({
-      mensaje: 'El perfil demostrativo es de solo lectura'
-    });
-  }
   try {
-    const { nombre, telefono, empresa, password } = req.body;
-    const datosActualizar = {};
-
-    if (nombre) datosActualizar.nombre = nombre;
-    if (telefono) datosActualizar.telefono = telefono;
-    if (empresa) datosActualizar.empresa = empresa;
-    if (password) datosActualizar.password = password;
-
-    const usuarioActualizado = await Usuario.actualizar(req.usuario.id, datosActualizar);
-
-    res.json({
-      mensaje: 'Perfil actualizado exitosamente',
-      usuario: usuarioActualizado
-    });
-
+    if (modoDemo() || req.usuario.rol === 'admin_demo') throw new ErrorSolicitud(403, 'El perfil demostrativo es de solo lectura');
+    const usuario = await Usuario.actualizar(req.usuario.id, req.body);
+    if (!usuario) throw new ErrorSolicitud(404, 'Usuario no encontrado');
+    return res.json({ mensaje: 'Perfil actualizado exitosamente', usuario: datosPublicos(usuario) });
   } catch (error) {
-    console.error('Error al actualizar perfil:', error);
-    res.status(500).json({ 
-      error: 'Error al actualizar perfil',
-      mensaje: error.message 
-    });
+    return responderError(res, error, 'Error al actualizar perfil');
   }
 };
 
-module.exports = {
-  registrar,
-  login,
-  obtenerPerfil,
-  actualizarPerfil
-};
+module.exports = { registrar, login, obtenerPerfil, actualizarPerfil };

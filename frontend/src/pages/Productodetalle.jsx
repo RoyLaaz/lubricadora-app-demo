@@ -24,7 +24,7 @@ const ProductoDetalle = () => {
       setProducto(response.data.producto);
     } catch (error) {
       toast.error('Error al cargar el producto');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
       navigate('/catalogo');
     } finally {
       setCargando(false);

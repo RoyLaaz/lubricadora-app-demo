@@ -29,7 +29,7 @@ const AdminCotizaciones = () => {
       setCotizaciones(response.data.cotizaciones);
     } catch (error) {
       toast.error('Error al cargar cotizaciones');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     } finally {
       setCargando(false);
     }
@@ -42,7 +42,7 @@ const AdminCotizaciones = () => {
       setMostrarDetalle(true);
     } catch (error) {
       toast.error('Error al cargar detalle');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     }
   };
 
@@ -66,7 +66,7 @@ const AdminCotizaciones = () => {
       }
     } catch (error) {
       toast.error('Error al cambiar estado');
-      console.error(error);
+      console.error('Error de solicitud', error.response?.status ?? 'sin respuesta');
     }
   };
 

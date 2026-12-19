@@ -1,7 +1,10 @@
 const pool = require('../config/database');
+const { validarProducto } = require('../utils/validacion');
+const { ErrorSolicitud } = require('../utils/errores');
 
 class Producto {
   static async crear(datos) {
+    datos = validarProducto(datos);
     const {
       nombre, descripcion, tipo, marca, precio, stock, imagen_url,
       viscosidad, tipo_aceite, tipo_filtro, compatibilidad,
@@ -75,13 +78,13 @@ class Producto {
       contador++;
     }
 
-    if (filtros.precio_min) {
+    if (filtros.precio_min !== undefined) {
       query += ` AND precio >= $${contador}`;
       valores.push(filtros.precio_min);
       contador++;
     }
 
-    if (filtros.precio_max) {
+    if (filtros.precio_max !== undefined) {
       query += ` AND precio <= $${contador}`;
       valores.push(filtros.precio_max);
       contador++;
@@ -105,29 +108,18 @@ class Producto {
   }
 
   static async actualizar(id, datos) {
-    const campos = [];
-    const valores = [];
-    let contador = 1;
-
-    Object.keys(datos).forEach(key => {
-      if (datos[key] !== undefined) {
-        campos.push(`${key} = $${contador}`);
-        valores.push(datos[key]);
-        contador++;
-      }
-    });
-
+    const entradas = Object.entries(validarProducto(datos, true));
+    const campos = entradas.map(([campo], i) => `${campo} = $${i + 1}`);
+    const valores = entradas.map(([, valor]) => valor);
     valores.push(id);
-
     const query = `
-      UPDATE productos 
+      UPDATE productos
       SET ${campos.join(', ')}
-      WHERE id = $${contador}
+      WHERE id = $${valores.length}
       RETURNING *
     `;
-
-    const result = await pool.query(query, valores);
-    return result.rows[0];
+    const resultado = await pool.query(query, valores);
+    return resultado.rows[0];
   }
 
   static async eliminar(id) {
@@ -183,9 +175,7 @@ class Producto {
       cantidadNumerica <= 0 ||
       cantidadNumerica > 2147483647
     ) {
-      const error = new Error('Cantidad de producto inválida');
-      error.statusCode = 400;
-      throw error;
+      throw new ErrorSolicitud(400, 'Cantidad de producto inválida');
     }
 
     // Descontar únicamente si existe stock suficiente
@@ -200,11 +190,7 @@ class Producto {
     );
 
     if (resultado.rowCount === 0) {
-      const error = new Error(
-        'Producto no disponible o stock insuficiente'
-      );
-      error.statusCode = 409;
-      throw error;
+      throw new ErrorSolicitud(409, 'Producto no disponible o stock insuficiente');
     }
 
     return resultado.rows[0];

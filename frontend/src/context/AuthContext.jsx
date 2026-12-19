@@ -19,10 +19,24 @@ export const AuthProvider = ({ children }) => {
     const usuarioGuardado = localStorage.getItem('usuario');
     const token = localStorage.getItem('token');
     
-    if (usuarioGuardado && token) {
-      setUsuario(JSON.parse(usuarioGuardado));
+    try {
+      if (usuarioGuardado && token) {
+        const guardado = JSON.parse(usuarioGuardado);
+        if (!Number.isInteger(guardado?.id) ||
+            !['cliente', 'admin', 'admin_demo'].includes(guardado?.rol)) {
+          throw new Error('Sesión local inválida');
+        }
+        setUsuario(guardado);
+      } else {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+      }
+    } catch {
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+    } finally {
+      setCargando(false);
     }
-    setCargando(false);
   }, []);
 
   const login = async (email, password) => {
@@ -86,11 +100,11 @@ export const AuthProvider = ({ children }) => {
 
   // Configuración del modo demostrativo
   const modoDemo =
-    import.meta.env.VITE_DEMO_MODE === 'true';
+    import.meta.env.VITE_DEMO_MODE !== 'false';
 
   // Acceso al panel administrativo
   const esAdmin = () =>
-    ['admin', 'admin_demo'].includes(usuario?.rol);
+    usuario?.rol === (modoDemo ? 'admin_demo' : 'admin');
 
   // Identificación del administrador real
   const esAdminReal = () =>

@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { registrarError } = require('./errores');
 
 // Verificar reCAPTCHA v2 o v3
 const verificarCaptcha = async (captchaToken, version = 'v2') => {
@@ -18,13 +19,8 @@ const verificarCaptcha = async (captchaToken, version = 'v2') => {
 
     const response = await axios.post(
       'https://www.google.com/recaptcha/api/siteverify',
-      null,
-      {
-        params: {
-          secret: secretKey,
-          response: captchaToken
-        }
-      }
+      new URLSearchParams({ secret: secretKey, response: captchaToken }).toString(),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 8000, maxRedirects: 0 }
     );
 
     if (!response.data.success) {
@@ -38,7 +34,7 @@ const verificarCaptcha = async (captchaToken, version = 'v2') => {
     // Para reCAPTCHA v3, verificar score
     if (version === 'v3') {
       const score = response.data.score;
-      if (score < 0.5) {
+      if (!Number.isFinite(score) || score < 0.5 || score > 1) {
         return {
           success: false,
           error: 'Score de CAPTCHA muy bajo',
@@ -55,7 +51,7 @@ const verificarCaptcha = async (captchaToken, version = 'v2') => {
     return { success: true };
 
   } catch (error) {
-    console.error('❌ Error al verificar CAPTCHA:', error.message);
+    registrarError('Error al verificar CAPTCHA', error);
     return {
       success: false,
       error: 'Error al conectar con servicio de CAPTCHA'
@@ -66,9 +62,9 @@ const verificarCaptcha = async (captchaToken, version = 'v2') => {
 // Middleware para verificar CAPTCHA en rutas específicas
 const middlewareCaptcha = (version = 'v2') => {
   return async (req, res, next) => {
-    const captchaToken = req.body.captchaToken || req.body.recaptchaToken;
+    const captchaToken = req.body?.captchaToken || req.body?.recaptchaToken;
 
-    if (!captchaToken) {
+    if (typeof captchaToken !== 'string' || !captchaToken || captchaToken.length > 4096) {
       return res.status(400).json({
         error: 'Token de CAPTCHA requerido',
         mensaje: 'Por favor complete la verificación de CAPTCHA'
@@ -80,8 +76,7 @@ const middlewareCaptcha = (version = 'v2') => {
     if (!resultado.success) {
       return res.status(400).json({
         error: 'Verificación de CAPTCHA falló',
-        mensaje: resultado.error || 'No se pudo verificar que eres humano',
-        detalles: resultado.errores
+        mensaje: resultado.error || 'No se pudo verificar que eres humano'
       });
     }
 
