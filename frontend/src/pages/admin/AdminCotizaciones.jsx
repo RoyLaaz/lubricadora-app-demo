@@ -197,43 +197,47 @@ const AdminCotizaciones = () => {
           </div>
 
           {/* Control del modo demostrativo */}
-          {soloLectura ? (
-            <div className="detalle-acciones">
-              <h3>Modo demostrativo</h3>
-              <p>
-                Puedes consultar toda la información de la
-                cotización. La modificación de estados está
-                deshabilitada.
+          <div className="detalle-acciones">
+
+            <h3>Cambiar estado</h3>
+
+            {soloLectura && (
+              <p style={{ marginBottom: '15px' }}>
+                Modo demostrativo: las operaciones de modificación
+                están deshabilitadas.
               </p>
-            </div>
-          ) : (
-            <div className="detalle-acciones">
-              <h3>Cambiar estado</h3>
+            )}
 
-              <div className="botones-estado">
+            <div className="botones-estado">
 
-                {opcionesEstado.map(opcion => (
-                  <button
-                    key={opcion.valor}
-                    onClick={() =>
-                      cambiarEstado(
-                        cotizacionSeleccionada.id,
-                        opcion.valor
-                      )
-                    }
-                    className={`btn-estado ${opcion.clase}`}
-                    disabled={
-                      cotizacionSeleccionada.estado ===
+              {opcionesEstado.map(opcion => (
+                <button
+                  type="button"
+                  key={opcion.valor}
+                  onClick={() =>
+                    cambiarEstado(
+                      cotizacionSeleccionada.id,
                       opcion.valor
-                    }
-                  >
-                    {opcion.texto}
-                  </button>
-                ))}
+                    )
+                  }
+                  className={`btn-estado ${opcion.clase}`}
+                  disabled={
+                    soloLectura ||
+                    cotizacionSeleccionada.estado === opcion.valor
+                  }
+                  title={
+                    soloLectura
+                      ? 'Operación deshabilitada en modo demostrativo'
+                      : opcion.texto
+                  }
+                >
+                  {opcion.texto}
+                </button>
+              ))}
 
-              </div>
             </div>
-          )}
+
+          </div>
 
           <div className="detalle-info">
 

@@ -55,7 +55,7 @@ const Navbar = () => {
                     Gestión Cotizaciones
                   </Link></li>
                   <li><Link to="/admin/reportes" onClick={() => setMenuAbierto(false)}>
-                    Reportes
+                    Dashboard
                   </Link></li>
                 </>
               )}
