@@ -207,16 +207,81 @@ function Contenido({ datos, anio, mes, periodo }) {
   const opcionesRanking = {
     ...base,
     indexAxis: 'y',
-    plugins: {
-      legend: { display: false },
-      tooltip: { callbacks: { label: ctx => entero(ctx.parsed.x) + ' unidades' } }
+
+    layout: {
+      padding: {
+        left: 8,
+        right: 8
+      }
     },
+
+    plugins: {
+      legend: {
+        display: false
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx =>
+            entero(ctx.parsed.x) + ' unidades'
+        }
+      }
+    },
+
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e8edf4' } },
-      y: { grid: { display: false }, ticks: { callback: function(valor) {
-        const nombre = this.getLabelForValue(valor);
-        return nombre.length > 26 ? nombre.slice(0, 25) + '…' : nombre;
-      } } }
+      x: {
+        beginAtZero: true,
+        ticks: {
+          precision: 0
+        },
+        grid: {
+          color: '#e8edf4'
+        }
+      },
+
+      y: {
+        grid: {
+          display: false
+        },
+
+        ticks: {
+          autoSkip: false,
+          padding: 6,
+
+          font: {
+            size: 11,
+            lineHeight: 1.15
+          },
+
+          callback: function(valor) {
+            const nombre = this
+              .getLabelForValue(valor)
+              .replace(/^Aceite Motor\s+/i, 'Aceite ');
+
+            const palabras = nombre.split(' ');
+            const lineas = [];
+            let linea = '';
+
+            palabras.forEach(palabra => {
+              const candidata = linea
+                ? linea + ' ' + palabra
+                : palabra;
+
+              if (candidata.length > 16 && linea) {
+                lineas.push(linea);
+                linea = palabra;
+              } else {
+                linea = candidata;
+              }
+            });
+
+            if (linea) {
+              lineas.push(linea);
+            }
+
+            return lineas;
+          }
+        }
+      }
     }
   };
 
